@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>savekaroo. — Your favorite media, ready when you are.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0b0b12;
+    --card: #1a1a22;
+    --card-border: #26262f;
+    --text: #f4f4f6;
+    --muted: #9a9aa8;
+    --purple: #7c3aed;
+    --purple-hover: #8b5cf6;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* soft radial glows */
+  .glow { position: fixed; border-radius: 50%; filter: blur(110px); pointer-events: none; z-index: 0; }
+  .glow-a { width: 560px; height: 560px; top: -180px; left: -120px; background: rgba(124, 58, 237, .28); }
+  .glow-b { width: 480px; height: 480px; top: 8%; right: -160px; background: rgba(217, 70, 239, .16); }
+  .glow-c { width: 520px; height: 520px; bottom: -260px; left: 30%; background: rgba(34, 211, 238, .10); }
+
+  .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  /* header */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #7c3aed, #2563eb 60%, #06b6d4); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo svg { width: 18px; height: 18px; }
+  .design-by { color: var(--muted); font-size: 14px; }
+
+  /* hero */
+  .hero { text-align: center; padding: 64px 0 0; }
+  .pill { display: inline-block; border: 1px solid #2e2e3a; background: rgba(255,255,255,.03); color: #c9c9d4; font-size: 13px; font-weight: 600; padding: 7px 16px; border-radius: 999px; letter-spacing: .01em; }
+  h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; margin: 26px 0 18px; }
+  h1 .grad { background: linear-gradient(90deg, #a855f7, #3b82f6, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); font-size: 17px; line-height: 1.6; max-width: 560px; margin: 0 auto; }
+
+  /* input bar */
+  .bar { display: flex; gap: 10px; margin: 38px auto 0; max-width: 720px; background: #14141c; border: 1px solid #2a2a35; border-radius: 14px; padding: 8px; }
+  .bar .icon { display: flex; align-items: center; padding-left: 10px; color: #6b6b7a; flex-shrink: 0; }
+  .bar input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--text); font-size: 15px; }
+  .bar input::placeholder { color: #6b6b7a; }
+  .bar button { background: var(--purple); color: #fff; border: none; border-radius: 10px; padding: 13px 22px; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .bar button:hover { background: var(--purple-hover); }
+  .bar button:disabled { opacity: .6; cursor: wait; }
+
+  .dots { display: flex; justify-content: center; gap: 26px; margin-top: 22px; font-size: 13.5px; color: var(--muted); }
+  .dots span { display: flex; align-items: center; gap: 7px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot-yt { background: #ff0033; } .dot-ig { background: #e1306c; } .dot-fb { background: #1877f2; }
+
+  /* status / error */
+  #status { max-width: 720px; margin: 18px auto 0; text-align: center; font-size: 14px; color: var(--muted); min-height: 20px; }
+  #status.error { color: #f87171; }
+
+  /* results */
+  #results { display: none; max-width: 720px; margin: 26px auto 0; background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 20px; text-align: left; }
+  .res-head { display: flex; gap: 16px; }
+  .res-head img { width: 168px; height: 94px; object-fit: cover; border-radius: 10px; background: #000; flex-shrink: 0; }
+  .res-title { font-size: 17px; font-weight: 700; line-height: 1.35; }
+  .res-meta { color: var(--muted); font-size: 13.5px; margin-top: 6px; line-height: 1.6; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; text-transform: capitalize; padding: 3px 10px; border-radius: 999px; margin-top: 8px; background: rgba(124,58,237,.2); color: #c4b5fd; }
+  .fmt-group { margin-top: 20px; }
+  .fmt-group h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+  .fmt-row { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 8px; background: rgba(255,255,255,.02); }
+  .fmt-row .q { font-weight: 700; font-size: 15px; }
+  .fmt-row .d { color: var(--muted); font-size: 13px; flex: 1; }
+  .fmt-row a { background: var(--purple); color: #fff; text-decoration: none; font-size: 13.5px; font-weight: 700; padding: 8px 16px; border-radius: 8px; white-space: nowrap; }
+  .fmt-row a:hover { background: var(--purple-hover); }
+  .empty-note { color: var(--muted); font-size: 14px; }
+
+  /* how it works */
+  .how { text-align: center; padding: 96px 0 0; }
+  .eyebrow { color: #a78bfa; font-size: 13px; font-weight: 700; letter-spacing: .18em; }
+  .how h2 { font-size: clamp(28px, 4vw, 38px); font-weight: 800; letter-spacing: -0.02em; margin: 12px 0 40px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 26px 24px; }
+  .card .num { color: #a78bfa; font-size: 14px; font-weight: 800; letter-spacing: .06em; }
+  .card h3 { font-size: 18px; font-weight: 700; margin: 14px 0 8px; }
+  .card p { color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+
+  /* permissions banner */
+  .perm { margin: 64px 0 0; background: rgba(124,58,237,.10); border: 1px solid rgba(124,58,237,.35); border-radius: 16px; padding: 22px 26px; text-align: left; }
+  .perm h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .perm p { color: #c9c9d4; font-size: 14.5px; line-height: 1.6; }
+
+  footer { display: flex; align-items: center; justify-content: space-between; padding: 44px 0 36px; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: 1fr; }
+    .res-head { flex-direction: column; }
+    .res-head img { width: 100%; height: auto; }
+    .bar { flex-direction: column; }
+    .bar .icon { display: none; }
+    .bar button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="glow glow-c"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>
+        </div>
+        savekaroo.
+      </div>
+      <div class="design-by">Design By Sourav</div>
+    </header>
+
+    <section class="hero">
+      <span class="pill">YouTube &middot; Instagram &middot; Facebook</span>
+      <h1>Your favorite media,<br><span class="grad">ready when you are.</span></h1>
+      <p class="sub">Save videos and audio you have permission to download. Paste a link to see the available formats.</p>
+
+      <form class="bar" id="fetch-form">
+        <span class="icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <input id="url-input" type="text" placeholder="Paste a YouTube, Instagram, or Facebook link&hellip;" autocomplete="off" spellcheck="false">
+        <button id="go-btn" type="submit">Get formats &rarr;</button>
+      </form>
+
+      <div class="dots">
+        <span><i class="dot dot-yt"></i>YouTube</span>
+        <span><i class="dot dot-ig"></i>Instagram</span>
+        <span><i class="dot dot-fb"></i>Facebook</span>
+      </div>
+
+      <div id="status"></div>
+
+      <div id="results"></div>
+    </section>
+
+    <section class="how">
+      <div class="eyebrow">HOW IT WORKS</div>
+      <h2>Three steps. That&rsquo;s it.</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="num">01</div>
+          <h3>Copy a link</h3>
+          <p>Grab the link to a video or post from YouTube, Instagram, or Facebook.</p>
+        </div>
+        <div class="card">
+          <div class="num">02</div>
+          <h3>Pick your format</h3>
+          <p>Choose the video quality you want &mdash; or grab just the audio as MP3.</p>
+        </div>
+        <div class="card">
+          <div class="num">03</div>
+          <h3>Save it</h3>
+          <p>Download the file straight to your device. No sign-up, no accounts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="perm">
+      <h3>A note on permissions</h3>
+      <p>Only download content you own or have permission to save. Respect creators&rsquo; rights and each platform&rsquo;s terms.</p>
+    </section>
+
+    <footer>
+      <div class="brand" style="font-size:17px;">
+        <div class="logo" style="width:28px;height:28px;border-radius:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>
+        </div>
+        savekaroo.
+      </div>
+      <div>Made for your own media library.</div>
+    </footer>
+  </div>
+
+<script>
+  const form = document.getElementById('fetch-form');
+  const input = document.getElementById('url-input');
+  const btn = document.getElementById('go-btn');
+  const statusEl = document.getElementById('status');
+  const resultsEl = document.getElementById('results');
+
+  function fmtSize(bytes) {
+    if (!bytes) return 'size unknown';
+    if (bytes >= 1e9) return (bytes / 1e9).toFixed(2) + ' GB';
+    if (bytes >= 1e6) return (bytes / 1e6).toFixed(1) + ' MB';
+    if (bytes >= 1e3) return Math.round(bytes / 1e3) + ' KB';
+    return bytes + ' B';
+  }
+  function fmtDur(sec) {
+    if (sec == null) return '';
+    const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    return m + ':' + String(s).padStart(2, '0');
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = input.value.trim();
+    if (!url) { statusEl.textContent = 'Paste a link first.'; statusEl.className = 'error'; return; }
+    btn.disabled = true; btn.textContent = 'Fetching…';
+    statusEl.className = ''; statusEl.textContent = 'Reading the link…';
+    resultsEl.style.display = 'none'; resultsEl.innerHTML = '';
+
+    try {
+      const res = await fetch('/api/formats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+
+      const dl = (f) => '/api/download?url=' + encodeURIComponent(url)
+        + '&format_id=' + encodeURIComponent(f.format_id)
+        + '&kind=' + f.kind
+        + '&client=' + encodeURIComponent(f.client || 'android_music');
+
+      const row = (f) => '<div class="fmt-row"><span class="q">' + esc(f.label) + '</span>'
+        + '<span class="d">' + esc(f.kind === 'audio' ? 'MP3 audio' : 'MP4 video')
+        + ' &middot; ' + fmtSize(f.filesize) + '</span>'
+        + '<a href="' + dl(f) + '">Download</a></div>';
+
+      const videoRows = (data.formats.video || []).map(row).join('')
+        || '<p class="empty-note">No video formats found for this link.</p>';
+      const audioRows = (data.formats.audio || []).map(row).join('')
+        || '<p class="empty-note">No audio-only formats found for this link.</p>';
+
+      const meta = [data.uploader, data.duration != null ? fmtDur(data.duration) : '']
+        .filter(Boolean).join(' &middot; ');
+
+      resultsEl.innerHTML =
+        '<div class="res-head">'
+        + (data.thumbnail ? '<img src="' + esc(data.thumbnail) + '" alt="">' : '')
+        + '<div><div class="res-title">' + esc(data.title) + '</div>'
+        + '<div class="res-meta">' + esc(meta) + '</div>'
+        + '<span class="badge">' + esc(data.platform) + '</span></div></div>'
+        + '<div class="fmt-group"><h3>Video</h3>' + videoRows + '</div>'
+        + '<div class="fmt-group"><h3>Audio</h3>' + audioRows + '</div>';
+
+      resultsEl.style.display = 'block';
+      statusEl.textContent = '';
+    } catch (err) {
+      statusEl.textContent = err.message || 'Something went wrong.';
+      statusEl.className = 'error';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Get formats →';
+    }
+  });
+</script>
+</body>
+</html>
